@@ -2703,10 +2703,10 @@ impl Streaming {
             removed,
             paused,
         } = commit;
-        let edge_since = self.edge_since.take();
         if paused {
             // Nothing is scheduled meanwhile: the first update after a pause
             // counts as a first one, not as a long gap.
+            self.edge_since = None;
             self.scheduled_at = None;
             return (uploads, removed);
         }
@@ -3063,6 +3063,11 @@ impl Streaming {
             }
         }
         hz_laps.lap("st_candidates");
+        let edge_since = if room > 0 || world.dirty_sections.is_empty() {
+            self.edge_since.take()
+        } else {
+            None
+        };
         if room > 0 && !candidates.is_empty() {
             // Crossing a chunk boundary uncovers a whole strip of columns at once.
             // Spread the initial snapshots and the resulting worker completions, not
