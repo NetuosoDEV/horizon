@@ -67,6 +67,8 @@ pub struct Resident<T> {
     /// (the ray scene) sees from it whether any went.
     removals: u64,
     flight: Flight,
+    /// Sections added or replaced so far: the same for a new mesh in a resident slot.
+    insertions: u64,
 }
 
 impl<T> Default for Resident<T> {
@@ -83,6 +85,7 @@ impl<T> Default for Resident<T> {
             column_index: FxHashMap::default(),
             removals: 0,
             flight: Flight::default(),
+            insertions: 0,
         }
     }
 }
@@ -174,6 +177,10 @@ impl<T> Resident<T> {
     pub fn removals(&self) -> u64 {
         self.removals
     }
+    /// Changes whenever a section was added or replaced (`insert_marked`).
+    pub fn insertions(&self) -> u64 {
+        self.insertions
+    }
     pub fn clear(&mut self) {
         self.flight.key = None;
         self.removals += 1;
@@ -241,6 +248,7 @@ impl<T> Resident<T> {
         marked: bool,
     ) {
         self.flight.key = None;
+        self.insertions += 1;
         let resolved = resolve_bounds(bounds);
         if let Some(&slot) = self.slots.get(&key) {
             self.items[slot as usize].1 = value;

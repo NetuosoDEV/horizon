@@ -247,6 +247,18 @@ fn every_removal_changes_the_count_and_nothing_else_does() {
     assert_ne!(r.removals(), two);
 }
 
+/// A new mesh in a resident slot counts as one: the Shadow Cache's key sees it.
+#[test]
+fn a_replacement_changes_the_insertions() {
+    let mut r = Resident::default();
+    r.insert((0, 0, 0), 1u32);
+    let once = r.insertions();
+    r.set_marked((0, 0, 0), true);
+    assert_eq!(r.insertions(), once, "a mark");
+    r.insert((0, 0, 0), 2);
+    assert_ne!(r.insertions(), once, "a replacement");
+}
+
 /// `clear_sections` empties the store: `clear` alone keeps the peak view's
 /// capacity (`heap_bytes` counts it), `shrink_to_fit` gives it back, and
 /// the store still works afterwards.
